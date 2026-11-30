@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -183,26 +182,30 @@
 
       <div class="card-box">
         <div class="box-header">
-          <i class="fa-solid fa-qrcode" style="color:var(--accent-cyan);"></i> Dispatch Collection Invite
+          <i class="fa-solid fa-qrcode" style="color:var(--accent-cyan);"></i> Register Container & Print QR
         </div>
-        <form id="dispatchForm">
+        <form id="containerForm">
           <div class="form-group">
             <label>Select Supplier <span class="required">*</span></label>
-            <select id="dispatchSupplier" required>
+            <select id="containerSupplier" required>
               <option value="">— Select a supplier —</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Collection Details <span class="required">*</span></label>
-            <textarea id="collectionNotes" placeholder="e.g. Collection: 200L used cooking oil. Warehouse rear entrance." rows="3" required></textarea>
+            <label>Container Size <span class="required">*</span></label>
+            <select id="containerSize" required>
+              <option value="25">25 Litres</option>
+              <option value="50">50 Litres</option>
+              <option value="100">100 Litres</option>
+            </select>
           </div>
           <button type="submit" class="btn btn-cyan">
-            <i class="fa-solid fa-paper-plane"></i> Generate & Dispatch QR
+            <i class="fa-solid fa-qrcode"></i> Register Container & Generate QR
           </button>
         </form>
 
         <div id="qrContainer">
-          <div id="qrcode"></div>
+          <div id="qrCodeImage"></div>
           <p id="qrLabel"></p>
         </div>
       </div>
@@ -232,6 +235,10 @@
             <select id="manifestSupplier" required>
               <option value="">— Select a supplier —</option>
             </select>
+          </div>
+          <div class="form-group">
+            <label>Container ID (from QR) <span class="required">*</span></label>
+            <input type="text" id="containerIdInput" placeholder="e.g. PELO-50L-A1B2C3" required />
           </div>
           <div class="form-group">
             <label>Corporate CIPC / SAWIS Reg No. <span class="required">*</span></label>
@@ -525,7 +532,7 @@ function renderSuppliers() {
 }
 
 function populateSupplierDropdowns() {
-  const selects = ['dispatchSupplier', 'manifestSupplier'];
+  const selects = ['containerSupplier', 'manifestSupplier'];
   selects.forEach(id => {
     const select = document.getElementById(id);
     if (!select) return;
@@ -541,58 +548,68 @@ function populateSupplierDropdowns() {
   });
 }
 
-document.getElementById('dispatchForm').addEventListener('submit', function(e) {
+document.getElementById('containerForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  const supplierId = document.getElementById('dispatchSupplier').value;
-  const notes = document.getElementById('collectionNotes').value.trim();
-  if (!supplierId || !notes) {
-    showToast('⚠️ Please select a supplier and add collection details.', 'error');
+  const supplierId = document.getElementById('containerSupplier').value;
+  const size = parseInt(document.getElementById('containerSize').value);
+
+  if (!supplierId || !size) {
+    showToast('⚠️ Please select a supplier and container size.', 'error');
     return;
   }
+
   const supplier = suppliers.find(s => s.id === supplierId);
   if (!supplier) { showToast('⚠️ Selected supplier not found.', 'error'); return; }
 
-  const qrUrl = `https://pelo-data-collection.onrender.com/?ref=${encodeURIComponent(supplier.name)}&type=${encodeURIComponent(supplier.wasteType)}&notes=${encodeURIComponent(notes)}`;
-  const qrBox = document.getElementById('qrcode');
-  qrBox.innerHTML = '';
-  new QRCode(qrBox, { text: qrUrl, width: 160, height: 160 });
+  const btn = document.querySelector('#containerForm button[type="submit"]');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registering...';
 
-  document.getElementById('qrLabel').innerHTML = `
-    <strong>${supplier.name}</strong><br>
-    <span style="font-size:11px; color:#475569;">${supplier.wasteType}</span><br>
-    <a href="${qrUrl}" target="_blank" class="qr-link">${qrUrl}</a>
-    <br><br>
-    <button onclick="copyToClipboard('${qrUrl}')" style="padding:6px 14px; background:#0284c7; border:none; border-radius:6px; color:#fff; font-weight:600; cursor:pointer; font-family:'Exo 2',sans-serif;">
-      <i class="fa-regular fa-copy"></i> Copy Link
-    </button>
-  `;
-  document.getElementById('qrContainer').style.display = 'flex';
-  showToast(`✅ QR Code generated for ${supplier.name}!`, 'success');
+  try {
+    const response = await fetch(`${PELO_BACKEND}/api/v1/containers/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        size_litres: size,
+        generator_id: supplier.id,
+        deposit_rand: 100
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      document.getElementById('qrCodeImage').innerHTML = `<img src="data:image/png;base64,${data.qr_code_image}" alt="QR Code" style="width:200px; height:200px; border-radius:8px;">`;
+      document.getElementById('qrLabel').innerHTML = `
+        <strong>Container ID:</strong> ${data.container_id}<br>
+        <span style="font-size:11px; color:#475569;">${supplier.name} · ${size} Litres</span><br>
+        <button onclick="window.print()" style="padding:6px 14px; background:#0284c7; border:none; border-radius:6px; color:#fff; font-weight:600; cursor:pointer; font-family:'Exo 2',sans-serif; margin-top:8px;">
+          <i class="fa-solid fa-print"></i> Print Sticker
+        </button>
+      `;
+      document.getElementById('qrContainer').style.display = 'flex';
+      showToast(`✅ Container ${data.container_id} registered!`, 'success');
+    } else {
+      showToast(`❌ Error: ${data.detail}`, 'error');
+    }
+  } catch (err) {
+    showToast('❌ Network error. Please try again.', 'error');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Register Container & Generate QR';
 });
-
-function copyToClipboard(text) {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast('📋 Link copied to clipboard!', 'success');
-  }).catch(() => {
-    const input = document.createElement('input');
-    input.value = text;
-    document.body.appendChild(input);
-    input.select();
-    document.execCommand('copy');
-    document.body.removeChild(input);
-    showToast('📋 Link copied!', 'success');
-  });
-}
 
 document.getElementById('manifestForm').addEventListener('submit', async function(e) {
   e.preventDefault();
   const supplierId = document.getElementById('manifestSupplier').value;
+  const containerId = document.getElementById('containerIdInput').value.trim();
   const regNo = document.getElementById('corpReg').value.trim();
   const wasteType = document.getElementById('manifestWasteType').value;
   const qty = parseFloat(document.getElementById('corpQty').value);
   const dest = document.getElementById('destPlant').value;
 
-  if (!supplierId || !regNo || !qty || qty <= 0) {
+  if (!supplierId || !containerId || !regNo || !qty || qty <= 0) {
     showToast('⚠️ Please fill in all required fields.', 'error');
     return;
   }
@@ -604,6 +621,7 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     manifestId: manifestId, mode: 'industrial_portal', source: 'industrial_generator_portal',
     supplierId: supplierId, supplierName: supplier ? supplier.name : 'Unknown',
     supplierEmail: supplier ? supplier.email : 'Unknown',
+    containerId: containerId,
     companyName: 'Apex Manufacturing (Pty) Ltd', regNumber: regNo,
     materialType: wasteType, declaredQty: qty, destinationPlant: dest,
     status: 'STAGED', timestamp: new Date().toISOString()
@@ -615,14 +633,6 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
 
   try {
     await db.collection('pelo_master_ledger').doc(manifestId).set(manifest);
-
-    // Fire-and-forget sync to production backend
-    fetch(PELO_BACKEND + '/api/v1/manifests', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(manifest)
-    }).catch(() => { /* offline-safe: Firestore persistence will sync */ });
-
     manifests.push(manifest);
     updateStats();
     renderLedger();
