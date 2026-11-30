@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindTech | Industrial Generator Portal</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Pelo Industrial Generator Portal</title>
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>">
 
@@ -18,12 +19,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
-    /* ALL YOUR EXISTING CSS (EXACTLY AS PROVIDED) */
     :root {
-      --bg-dark: #070a12; --card-bg: rgba(15, 23, 42, 0.8); --card-border: rgba(255, 255, 255, 0.08);
+      --bg-dark: #090d16; --card-bg: rgba(15, 23, 42, 0.75); --card-border: rgba(255, 255, 255, 0.08);
       --input-bg: rgba(30, 41, 59, 0.6); --input-border: rgba(255, 255, 255, 0.12);
       --accent-cyan: #38bdf8; --accent-blue: #0284c7; --accent-green: #10b981;
-      --accent-amber: #f59e0b; --accent-rose: #f43f5e; --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b; --accent-rose: #f43f5e; --accent-purple: #8B5CF6;
       --text-primary: #f8fafc; --text-secondary: #94a3b8; --text-muted: #64748b;
       --radius-lg: 20px; --radius-md: 12px; --radius-sm: 8px; --shadow-glow: 0 20px 50px rgba(139, 92, 246, 0.15);
     }
@@ -33,14 +33,13 @@
     .container { max-width: 1000px; margin: 0 auto; background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 40px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); box-shadow: var(--shadow-glow); position: relative; z-index: 1; }
     .brand-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); flex-wrap: wrap; gap: 15px; }
     .brand-logo-area { display: flex; align-items: center; gap: 15px; }
-    .brand-logo { height: 48px; width: auto; filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.2)); transition: all 0.3s ease; }
-    .brand-logo:hover { filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.4)); }
+    .brand-logo { height: 70px; width: auto; filter: brightness(0.8) drop-shadow(0 0 20px rgba(139, 92, 246, 0.25)); transition: all 0.3s ease; }
+    .brand-logo:hover { filter: brightness(0.9) drop-shadow(0 0 30px rgba(139, 92, 246, 0.45)); }
     .brand-text h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(135deg, #ffffff, var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Exo 2', sans-serif; }
     .brand-text .subtitle { font-size: 11px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; font-family: 'Exo 2', sans-serif; }
     .header-badges { display: flex; gap: 10px; flex-wrap: wrap; }
-    .badge-pelo, .badge-quantum, .badge-live { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; }
+    .badge-pelo, .badge-live { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; }
     .badge-pelo { background: rgba(2, 132, 199, 0.15); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3); font-family: 'Exo 2', sans-serif; }
-    .badge-quantum { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3); font-family: 'JetBrains Mono', monospace; }
     .badge-live { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.3); font-family: 'Exo 2', sans-serif; }
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 25px; background: rgba(15, 23, 42, 0.6); padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--card-border); flex-wrap: wrap; }
     .tab-btn { flex: 1; padding: 12px 16px; border: none; background: transparent; font-weight: 700; cursor: pointer; border-radius: var(--radius-sm); color: var(--text-secondary); transition: all 0.25s ease; font-size: 13px; min-width: 120px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Exo 2', sans-serif; }
@@ -86,15 +85,21 @@
     .toast.warning { border-color: var(--accent-amber); color: var(--accent-amber); }
     @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
     .footer-credits { text-align: center; margin-top: 40px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--card-border); padding-top: 25px; font-family: 'Exo 2', sans-serif; }
-    .footer-credits .quantum { font-family: 'JetBrains Mono', monospace; color: var(--accent-purple); letter-spacing: 0.5px; }
     .footer-logos { display: flex; justify-content: center; align-items: center; gap: 30px; margin-bottom: 15px; flex-wrap: wrap; }
     .footer-logo { height: 36px; width: auto; opacity: 0.6; transition: all 0.3s ease; filter: drop-shadow(0 0 10px rgba(2, 132, 199, 0.05)); }
     .footer-logo:hover { opacity: 1; filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.15)); transform: scale(1.02); }
-    @media (max-width: 768px) { .brand-header { flex-direction: column; align-items: flex-start; } .brand-logo-area { width: 100%; } .header-badges { width: 100%; justify-content: flex-start; } .brand-text h1 { font-size: 18px; } .brand-logo { height: 40px; } .grid-2 { grid-template-columns: 1fr; } .nav-tabs { flex-wrap: wrap; } .tab-btn { flex: 1 1 100%; min-width: 0; } }
+    .privacy-link { color: var(--accent-cyan); text-decoration: none; cursor: pointer; border-bottom: 1px dotted var(--accent-cyan); }
+    .privacy-link:hover { color: var(--accent-blue); }
+    @media (max-width: 768px) { .brand-header { flex-direction: column; align-items: flex-start; } .brand-logo-area { width: 100%; } .header-badges { width: 100%; justify-content: flex-start; } .brand-text h1 { font-size: 18px; } .brand-logo { height: 50px; } .grid-2 { grid-template-columns: 1fr; } .nav-tabs { flex-wrap: wrap; } .tab-btn { flex: 1 1 100%; min-width: 0; } }
     @media (max-width: 480px) { .container { padding: 15px; } .manifest-table { font-size: 11px; } .manifest-table th, .manifest-table td { padding: 8px 10px; } }
-    .handshake-badge { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; border: 1px solid var(--accent-amber); color: var(--accent-amber); background: rgba(245, 158, 11, 0.08); transition: all 0.3s; }
-    .handshake-badge.confirmed { border-color: var(--accent-green); color: var(--accent-green); background: rgba(16, 185, 129, 0.08); }
-    .handshake-badge.unreachable { border-color: var(--accent-rose); color: var(--accent-rose); background: rgba(244, 63, 94, 0.08); }
+
+    /* POPIA Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(6px); z-index: 100000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.visible { display: flex; }
+    .modal-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 28px; max-width: 540px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-glow); }
+    .modal-card h2 { font-size: 18px; margin-bottom: 14px; color: var(--accent-cyan); font-family: 'Exo 2', sans-serif; }
+    .modal-card p { font-size: 13px; line-height: 1.7; color: var(--text-secondary); margin-bottom: 12px; }
+    .modal-card .btn { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -105,15 +110,14 @@
 
   <div class="brand-header">
     <div class="brand-logo-area">
-      <img src="https://i.postimg.cc/zXW78GNH/Mind-Tech-Transparent-Logo.png" alt="MindTech Industries" class="brand-logo" onerror="this.style.display='none'">
+      <img src="https://i.postimg.cc/KvmJMsTk/pelo-transparent-logo.png" alt="Pelo Waste Management" class="brand-logo" onerror="this.style.display='none'">
       <div class="brand-text">
-        <h1>Industrial Generator Portal</h1>
-        <div class="subtitle">MindTech Waste Management Engine · Corporate B2B Node</div>
+        <h1>Pelo Industrial Generator Portal</h1>
+        <div class="subtitle">Pelo Waste Management · Industrial Generator Node</div>
       </div>
     </div>
     <div class="header-badges">
       <div class="badge-pelo">Corporate</div>
-      <span id="handshakeBadge" class="handshake-badge"><i class="fas fa-satellite-dish"></i> Handshake: Pending...</span>
       <div class="badge-live" id="statusBadge">🔴 OFFLINE</div>
     </div>
   </div>
@@ -253,9 +257,9 @@
           <div class="form-group">
             <label>Destination Processing Plant <span class="required">*</span></label>
             <select id="destPlant" required>
-              <option value="MindTech Main Processing Gate 1">MindTech Main Processing Gate 1</option>
-              <option value="MindTech Secondary Refinery Unit">MindTech Secondary Refinery Unit</option>
-              <option value="MindTech Verification Center">MindTech Verification Center</option>
+              <option value="Pelo Main Processing Gate 1">Pelo Main Processing Gate 1</option>
+              <option value="Pelo Secondary Refinery Unit">Pelo Secondary Refinery Unit</option>
+              <option value="Pelo Verification Center">Pelo Verification Center</option>
             </select>
           </div>
           <button type="submit" id="manifestBtn" class="btn btn-cyan">
@@ -283,8 +287,8 @@
             <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">In Transit</div>
           </div>
           <div style="background:rgba(30,41,59,0.5); border-radius:8px; padding:15px; text-align:center;">
-            <div style="font-size:28px; font-weight:800; color:var(--accent-purple);" id="statQuantum">2.76</div>
-            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">CHSH S</div>
+            <div style="font-size:28px; font-weight:800; color:var(--accent-purple);" id="statSuppliers">0</div>
+            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Suppliers</div>
           </div>
         </div>
       </div>
@@ -298,7 +302,7 @@
       <div style="overflow-x:auto;">
         <table class="manifest-table">
           <thead>
-            <tr><th>Manifest ID</th><th>Supplier</th><th>Material</th><th>Volume</th><th>Status</th><th>Quantum</th></tr>
+            <tr><th>Manifest ID</th><th>Supplier</th><th>Material</th><th>Volume</th><th>Status</th><th>Destination</th></tr>
           </thead>
           <tbody id="ledgerTableBody">
             <tr><td colspan="6" style="color:var(--text-muted); text-align:center; padding:20px 0;"><i class="fa-solid fa-spinner fa-spin"></i> Loading manifests...</td></tr>
@@ -359,11 +363,11 @@
           <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Verified</div>
         </div>
         <div>
-          <div style="font-size:22px; font-weight:800; color:var(--accent-purple);" id="impactQuantum">2.76</div>
-          <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">CHSH S</div>
+          <div style="font-size:22px; font-weight:800; color:var(--accent-amber);" id="impactTransit">0</div>
+          <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">In Transit</div>
         </div>
         <div>
-          <div style="font-size:22px; font-weight:800; color:var(--accent-amber);" id="impactCO2">0 kg</div>
+          <div style="font-size:22px; font-weight:800; color:var(--accent-purple);" id="impactCO2">0 kg</div>
           <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">CO₂ Prevented</div>
         </div>
       </div>
@@ -377,65 +381,28 @@
       <img src="https://i.postimg.cc/T3ytnBqN/KD-LOGO-IMAGE-removebg-preview.png" alt="KD Concepts" class="footer-logo" onerror="this.style.display='none'">
       <img src="https://raw.githubusercontent.com/mindtechindustriesai-alt/my-images/main/pelo_community_final_image-removebg-preview.png" alt="PELO Recovery" class="footer-logo" onerror="this.style.display='none'">
     </div>
-    <div class="quantum">⚛️ CHSH S=2.76 · SA 2026/05142</div>
-    <div style="margin-top:6px;">© 2026 MindTech Industrial Generator Portal · Powered by MindTech Industries</div>
+    <div style="margin-top:6px;">© 2026 Pelo Industrial Generator Portal · Powered by MindTech Industries</div>
+    <div style="margin-top:6px; font-size:11px; color:var(--text-muted);">
+      <a class="privacy-link" onclick="openPrivacy()">Privacy Notice · POPIA Compliance</a>
+    </div>
     <div style="margin-top:4px; font-size:11px; color:var(--text-muted);">
       All data flows to: mindtech.industriesai@gmail.com
     </div>
   </div>
 </div>
 
-<!-- ============================================================ -->
-<!-- DEFENSIVE HANDSHAKE — DIRECT FETCH -->
-<!-- ============================================================ -->
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    console.log('[Handshake] Script loaded, waiting for DOM...');
-    const badge = document.getElementById('handshakeBadge');
-    if (!badge) {
-      console.error('[Handshake] ❌ #handshakeBadge not found');
-      return;
-    }
-    console.log('[Handshake] Badge found, starting fetch...');
-    badge.className = 'handshake-badge';
-    badge.innerHTML = '<i class="fas fa-satellite-dish"></i> Handshake: Pending...';
-
-    (async function runHandshake() {
-      try {
-        try {
-          await fetch('https://pelo-complete-bm8s.onrender.com/health', {
-            method: 'GET',
-            signal: AbortSignal.timeout(15000)
-          });
-        } catch (e) {
-          console.log('[Handshake] Warm-up sent (cold start)');
-        }
-
-        const res = await fetch('https://pelo-complete-bm8s.onrender.com/api/v1/verify/chsh', {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(30000)
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          const sValue = data.canonical_anchor ? data.canonical_anchor.chsh_s : 2.76;
-          console.log('[Handshake] ✅ CHSH Confirmed:', sValue);
-          badge.className = 'handshake-badge confirmed';
-          badge.innerHTML = `<i class="fas fa-check-circle"></i> Handshake: CONFIRMED (S=${sValue})`;
-        } else {
-          console.warn('[Handshake] ⚠️ Verifier returned', res.status);
-          badge.className = 'handshake-badge unreachable';
-          badge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Handshake: UNREACHABLE';
-        }
-      } catch (error) {
-        console.warn('[Handshake] ⚠️ Verifier unreachable:', error.message);
-        badge.className = 'handshake-badge unreachable';
-        badge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Handshake: UNREACHABLE';
-      }
-    })();
-  });
-</script>
+<!-- POPIA MODAL -->
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal-card">
+    <h2><i class="fa-solid fa-shield-halved"></i> POPIA Privacy Notice</h2>
+    <p><strong>MindTech Industries (Pty) Ltd</strong> processes personal and operational data in accordance with the Protection of Personal Information Act (POPIA).</p>
+    <p><strong>Data collected:</strong> Supplier contact details (name, email, phone), corporate registration numbers, waste category and volume data, and manifest records.</p>
+    <p><strong>Purpose:</strong> Waste collection coordination, regulatory compliance, chain-of-custody verification, and environmental impact reporting.</p>
+    <p><strong>Storage:</strong> Data is stored in Google Cloud Firestore (project: <code>mindflow-ai-education</code>) with offline persistence enabled. Access is restricted to authorised Pelo operators.</p>
+    <p><strong>Your rights:</strong> You may request access, correction, or deletion of your personal information by contacting <strong>mindtech.industriesai@gmail.com</strong>.</p>
+    <button class="btn btn-cyan" onclick="closePrivacy()"><i class="fa-solid fa-check"></i> Acknowledge</button>
+  </div>
+</div>
 
 <!-- ============================================================ -->
 <!-- MAIN APP LOGIC -->
@@ -471,7 +438,7 @@ const db = firebase.firestore();
 db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED });
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-const QUANTUM_STATE = { chsh: 2.76, patent: 'SA 2026/05142', verified: true, timestamp: new Date().toISOString() };
+const PELO_BACKEND = 'https://pelo-waste-backend.onrender.com';
 
 let suppliers = [];
 let manifests = [];
@@ -479,7 +446,6 @@ let isOffline = !navigator.onLine;
 
 const statusBadge = document.getElementById('statusBadge');
 const offlineIndicator = document.getElementById('offlineIndicator');
-const offlineText = document.getElementById('offlineText');
 
 function switchView(view) {
   ['supplier', 'manifest', 'dashboard'].forEach(t =>
@@ -503,6 +469,9 @@ function showToast(msg, type = 'info') {
   setTimeout(() => { if (div.parentNode) div.remove(); }, 4000);
 }
 
+function openPrivacy() { document.getElementById('privacyModal').classList.add('visible'); }
+function closePrivacy() { document.getElementById('privacyModal').classList.remove('visible'); }
+
 document.getElementById('supplierForm').addEventListener('submit', async function(e) {
   e.preventDefault();
   const name = document.getElementById('supName').value.trim();
@@ -518,8 +487,7 @@ document.getElementById('supplierForm').addEventListener('submit', async functio
   const supplier = {
     id: 'SUP-' + Date.now(),
     name: name, email: email, phone: phone || 'N/A', wasteType: wasteType,
-    status: 'active', registeredAt: new Date().toISOString(),
-    quantumState: QUANTUM_STATE, chsh_s: '2.76', patent: 'SA 2026/05142'
+    status: 'active', registeredAt: new Date().toISOString()
   };
 
   try {
@@ -638,8 +606,7 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     supplierEmail: supplier ? supplier.email : 'Unknown',
     companyName: 'Apex Manufacturing (Pty) Ltd', regNumber: regNo,
     materialType: wasteType, declaredQty: qty, destinationPlant: dest,
-    status: 'STAGED', timestamp: new Date().toISOString(),
-    quantumState: QUANTUM_STATE, chsh_s: '2.76', patent: 'SA 2026/05142'
+    status: 'STAGED', timestamp: new Date().toISOString()
   };
 
   const btn = document.getElementById('manifestBtn');
@@ -648,9 +615,18 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
 
   try {
     await db.collection('pelo_master_ledger').doc(manifestId).set(manifest);
+
+    // Fire-and-forget sync to production backend
+    fetch(PELO_BACKEND + '/api/v1/manifests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(manifest)
+    }).catch(() => { /* offline-safe: Firestore persistence will sync */ });
+
     manifests.push(manifest);
     updateStats();
     renderLedger();
+    updateRecentActivity();
     document.getElementById('manifestForm').reset();
     document.getElementById('manifestSuccess').style.display = 'block';
     document.getElementById('manifestSuccess').textContent = `✅ Manifest ${manifestId} staged successfully!`;
@@ -658,7 +634,7 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     showToast(`✅ Manifest ${manifestId} registered in Master Ledger!`, 'success');
 
     const formData = new FormData();
-    formData.append('_subject', 'New Industrial Manifest Staged');
+    formData.append('_subject', 'New Pelo Industrial Manifest Staged');
     formData.append('manifestId', manifestId);
     formData.append('supplier', supplier ? supplier.name : 'Unknown');
     formData.append('material', wasteType);
@@ -666,7 +642,6 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     formData.append('destination', dest);
     formData.append('_autoresponse', 'Manifest staged successfully. Awaiting verification.');
     formData.append('_cc', 'mindtech.industriesai@gmail.com');
-
     fetch('https://formsubmit.co/mindtech.industriesai@gmail.com', { method: 'POST', body: formData }).catch(() => {});
   } catch (err) {
     showToast('❌ Error staging manifest: ' + err.message, 'error');
@@ -696,7 +671,7 @@ function renderLedger() {
         <td style="font-size:12px; color:var(--text-secondary);">${m.materialType || 'N/A'}</td>
         <td style="font-size:12px;">${m.declaredQty || 0}</td>
         <td><span class="status-tag ${statusClass}">${statusText}</span></td>
-        <td style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">S=2.76</td>
+        <td style="font-size:11px; color:var(--text-muted);">${m.destinationPlant || '—'}</td>
       </tr>
     `;
   }).join('');
@@ -712,7 +687,7 @@ function updateStats() {
   document.getElementById('statTotal').textContent = total;
   document.getElementById('statVerified').textContent = verified;
   document.getElementById('statTransit').textContent = transit;
-  document.getElementById('statQuantum').textContent = '2.76';
+  document.getElementById('statSuppliers').textContent = suppliers.length;
 
   document.getElementById('dashSuppliers').textContent = suppliers.length;
   document.getElementById('dashCollections').textContent = total;
@@ -721,7 +696,7 @@ function updateStats() {
 
   document.getElementById('impactTotal').textContent = total;
   document.getElementById('impactVerified').textContent = verified;
-  document.getElementById('impactQuantum').textContent = '2.76';
+  document.getElementById('impactTransit').textContent = transit;
   document.getElementById('impactCO2').textContent = co2Saved + ' kg';
 }
 
@@ -733,7 +708,7 @@ function updateRecentActivity() {
   }
   const sorted = [...manifests].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   container.innerHTML = sorted.slice(0, 5).map(m => `
-    <div style="display:flex; justify-content:space-between; padding:8px 12px; background:rgba(30,41,59,0.3); border-radius:6px; margin-bottom:4px; font-size:12px;">
+    <div style="display:flex; justify-content:space-between; padding:8px 12px; background:rgba(30,41,59,0.3); border-radius:6px; margin-bottom:4px; font-size:12px; gap:8px; flex-wrap:wrap;">
       <span style="font-family:'JetBrains Mono',monospace; color:var(--accent-cyan);">${m.manifestId}</span>
       <span style="color:var(--text-secondary);">${m.supplierName || 'Unknown'}</span>
       <span style="color:var(--text-muted);">${m.materialType || 'N/A'}</span>
@@ -749,6 +724,7 @@ function listenToFirestore() {
       snapshot.forEach(doc => { suppliers.push({ id: doc.id, ...doc.data() }); });
       renderSuppliers();
       populateSupplierDropdowns();
+      updateStats();
     }
   }, err => { console.warn('Suppliers listener error:', err); });
 
@@ -756,14 +732,10 @@ function listenToFirestore() {
     if (!snapshot.empty) {
       manifests = [];
       snapshot.forEach(doc => { manifests.push({ id: doc.id, ...doc.data() }); });
-      renderLedger();
-      updateStats();
-      updateRecentActivity();
-    } else {
-      renderLedger();
-      updateStats();
-      updateRecentActivity();
     }
+    renderLedger();
+    updateStats();
+    updateRecentActivity();
   }, err => { console.warn('Manifests listener error:', err); });
 }
 
@@ -788,11 +760,9 @@ window.addEventListener('offline', updateOfflineStatus);
 document.addEventListener('DOMContentLoaded', function() {
   updateOfflineStatus();
   listenToFirestore();
-
-  console.log('🚀 MindTech Industrial Generator Portal v2.0');
-  console.log('   ⚛️ QUANTUM BACKEND: CHSH S=2.76 · SA 2026/05142');
-  console.log('   📧 ALL data flows to: mindtech.industriesai@gmail.com');
-  console.log('   🔐 Quantum-verified chain-of-custody');
+  console.log('🚀 Pelo Industrial Generator Portal v2.0');
+  console.log('   🔗 Backend: ' + PELO_BACKEND);
+  console.log('   📧 All data flows to: mindtech.industriesai@gmail.com');
   console.log('   🌍 Built in Africa, for Africa');
 });
 </script>
