@@ -12,14 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     :root {
-      --bg-dark: #090d16; --card-bg: rgba(15, 23, 42, 0.75); --card-border: rgba(255, 255, 255, 0.08);
+      --bg-dark: #090d16; --card-bg: rgba(15, 23, 42, 0.78); --card-border: rgba(255, 255, 255, 0.08);
       --input-bg: rgba(30, 41, 59, 0.6); --input-border: rgba(255, 255, 255, 0.12);
       --accent-cyan: #38bdf8; --accent-blue: #0284c7; --accent-green: #10b981;
       --accent-amber: #f59e0b; --accent-rose: #f43f5e; --accent-purple: #8B5CF6;
@@ -28,7 +27,29 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Exo 2', sans-serif; background-color: var(--bg-dark); background-image: radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(2, 132, 199, 0.1) 0px, transparent 50%); background-attachment: fixed; color: var(--text-primary); min-height: 100vh; padding: 30px 15px; overflow-x: hidden; }
-    #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    /* PURE CSS FLOATING PARTICLES */
+    .css-particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .q-particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatParticle var(--dur, 18s) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes floatParticle {
+      0% { transform: translate3d(0, 105vh, 0) scale(0.6); opacity: 0; }
+      15% { opacity: var(--op, 0.45); }
+      50% { transform: translate3d(var(--drift, 40px), 50vh, 0) scale(1.15); opacity: var(--op, 0.45); }
+      85% { opacity: var(--op, 0.45); }
+      100% { transform: translate3d(calc(var(--drift, 40px) * -0.6), -10vh, 0) scale(0.75); opacity: 0; }
+    }
+
     .container { max-width: 1000px; margin: 0 auto; background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 40px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); box-shadow: var(--shadow-glow); position: relative; z-index: 1; }
     .brand-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--card-border); flex-wrap: wrap; gap: 15px; }
     .brand-logo-area { display: flex; align-items: center; gap: 15px; }
@@ -36,10 +57,13 @@
     .brand-logo:hover { filter: brightness(0.9) drop-shadow(0 0 30px rgba(139, 92, 246, 0.45)); }
     .brand-text h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(135deg, #ffffff, var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Exo 2', sans-serif; }
     .brand-text .subtitle { font-size: 11px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; font-family: 'Exo 2', sans-serif; }
-    .header-badges { display: flex; gap: 10px; flex-wrap: wrap; }
-    .badge-pelo, .badge-live { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; }
+    .header-badges { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .badge-pelo, .badge-live { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .badge-pelo { background: rgba(2, 132, 199, 0.15); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3); font-family: 'Exo 2', sans-serif; }
-    .badge-live { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.3); font-family: 'Exo 2', sans-serif; }
+    .badge-live { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.3); font-family: 'JetBrains Mono', monospace; }
+    .badge-live.online { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border-color: rgba(16, 185, 129, 0.35); }
+    .badge-live.waking { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.35); }
+
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 25px; background: rgba(15, 23, 42, 0.6); padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--card-border); flex-wrap: wrap; }
     .tab-btn { flex: 1; padding: 12px 16px; border: none; background: transparent; font-weight: 700; cursor: pointer; border-radius: var(--radius-sm); color: var(--text-secondary); transition: all 0.25s ease; font-size: 13px; min-width: 120px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Exo 2', sans-serif; }
     .tab-btn.active { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #ffffff; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3); }
@@ -55,8 +79,26 @@
     input, select, textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-primary); font-size: 13px; font-family: 'Exo 2', sans-serif; transition: all 0.2s ease; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
     select option { background: #0f172a; color: #ffffff; }
+
+    /* POPIA CONSENT BOX */
+    .consent-box {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-sm); margin: 14px 0; text-align: left;
+    }
+    .consent-box input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent-green); cursor: pointer; flex-shrink: 0;
+    }
+    .consent-box label {
+      font-size: 12px; color: var(--text-secondary); line-height: 1.45; cursor: pointer;
+      text-transform: none; font-family: 'Exo 2', sans-serif; font-weight: 500; margin: 0;
+    }
+    .consent-box a {
+      color: var(--accent-cyan); text-decoration: underline; cursor: pointer; font-weight: 700;
+    }
+
     .btn { width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; font-family: 'Exo 2', sans-serif; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
     .btn-purple { background: linear-gradient(135deg, var(--accent-purple), #6d28d9); color: #fff; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
     .btn-purple:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4); }
     .btn-cyan { background: linear-gradient(135deg, var(--accent-blue), #0369a1); color: #fff; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3); }
@@ -65,7 +107,6 @@
     .btn-green:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
     #qrContainer { margin-top: 20px; display: none; flex-direction: column; align-items: center; background: #ffffff; padding: 20px; border-radius: var(--radius-md); animation: fadeIn 0.3s ease; }
     #qrContainer p { color: #0f172a; font-size: 12px; font-weight: 700; margin-top: 10px; text-align: center; font-family: 'Exo 2', sans-serif; }
-    #qrContainer .qr-link { color: #0284c7; word-break: break-all; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .manifest-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
     .manifest-table th, .manifest-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--card-border); }
@@ -85,25 +126,25 @@
     @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
     .footer-credits { text-align: center; margin-top: 40px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--card-border); padding-top: 25px; font-family: 'Exo 2', sans-serif; }
     .footer-logos { display: flex; justify-content: center; align-items: center; gap: 30px; margin-bottom: 15px; flex-wrap: wrap; }
-    .footer-logo { height: 36px; width: auto; opacity: 0.6; transition: all 0.3s ease; filter: drop-shadow(0 0 10px rgba(2, 132, 199, 0.05)); }
+    .footer-logo { height: 36px; width: auto; opacity: 0.78; transition: all 0.3s ease; filter: drop-shadow(0 0 10px rgba(2, 132, 199, 0.05)); }
     .footer-logo:hover { opacity: 1; filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.15)); transform: scale(1.02); }
     .privacy-link { color: var(--accent-cyan); text-decoration: none; cursor: pointer; border-bottom: 1px dotted var(--accent-cyan); }
     .privacy-link:hover { color: var(--accent-blue); }
     @media (max-width: 768px) { .brand-header { flex-direction: column; align-items: flex-start; } .brand-logo-area { width: 100%; } .header-badges { width: 100%; justify-content: flex-start; } .brand-text h1 { font-size: 18px; } .brand-logo { height: 50px; } .grid-2 { grid-template-columns: 1fr; } .nav-tabs { flex-wrap: wrap; } .tab-btn { flex: 1 1 100%; min-width: 0; } }
     @media (max-width: 480px) { .container { padding: 15px; } .manifest-table { font-size: 11px; } .manifest-table th, .manifest-table td { padding: 8px 10px; } }
 
-    /* POPIA Modal */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(6px); z-index: 100000; align-items: center; justify-content: center; padding: 20px; }
+    /* POPIA & API KEY MODALS */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.88); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay.visible { display: flex; }
-    .modal-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 28px; max-width: 540px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-glow); }
+    .modal-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 28px; max-width: 560px; width: 100%; max-height: 84vh; overflow-y: auto; box-shadow: var(--shadow-glow); }
     .modal-card h2 { font-size: 18px; margin-bottom: 14px; color: var(--accent-cyan); font-family: 'Exo 2', sans-serif; }
-    .modal-card p { font-size: 13px; line-height: 1.7; color: var(--text-secondary); margin-bottom: 12px; }
+    .modal-card p { font-size: 13px; line-height: 1.65; color: var(--text-secondary); margin-bottom: 10px; }
     .modal-card .btn { margin-top: 12px; }
   </style>
 </head>
 <body>
 
-<div id="particles-js"></div>
+<div class="css-particles" id="cssParticles" aria-hidden="true"></div>
 
 <div class="container">
 
@@ -112,12 +153,13 @@
       <img src="https://i.postimg.cc/KvmJMsTk/pelo-transparent-logo.png" alt="Pelo Waste Management" class="brand-logo" onerror="this.style.display='none'">
       <div class="brand-text">
         <h1>Pelo Industrial Generator Portal</h1>
-        <div class="subtitle">Pelo Waste Management · Industrial Generator Node</div>
+        <div class="subtitle">Pelo Waste Management Ecosystem · Industrial Generator Node v2.3.0</div>
       </div>
     </div>
     <div class="header-badges">
       <div class="badge-pelo">Corporate</div>
-      <div class="badge-live" id="statusBadge">🔴 OFFLINE</div>
+      <div class="badge-live" id="apiKeyBadge" onclick="promptOperatorApiKey()" title="Click to set or clear X-API-Key">🔒 KEY LOCKED</div>
+      <div class="badge-live waking" id="statusBadge" onclick="checkBackendHealth(true)" title="Click to ping backend /health">🟡 CHECKING API</div>
     </div>
   </div>
 
@@ -147,7 +189,7 @@
         </div>
         <form id="supplierForm">
           <div class="form-group">
-            <label>Supplier / Transporter Name <span class="required">*</span></label>
+            <label>Supplier / Generator Name <span class="required">*</span></label>
             <input type="text" id="supName" placeholder="e.g. Vulindlela Logistics" required />
           </div>
           <div class="form-group">
@@ -159,8 +201,8 @@
             <input type="tel" id="supPhone" placeholder="+27 82 555 1234" />
           </div>
           <div class="form-group">
-            <label>GPS Location</label>
-            <button type="button" class="btn btn-cyan" onclick="captureGPS()" style="padding:10px; font-size:13px;">
+            <label>Generator GPS Location <span class="required">*</span></label>
+            <button type="button" class="btn btn-cyan" onclick="captureGPS('sup')" style="padding:10px; font-size:13px;">
               <i class="fa-solid fa-location-crosshairs"></i> Use My Location
             </button>
             <div id="gpsStatus" style="font-size:11px; color:var(--text-muted); margin-top:6px;">No GPS captured</div>
@@ -171,16 +213,22 @@
             <label>Assigned Waste Category <span class="required">*</span></label>
             <select id="supWasteType" required>
               <option value="💻 E-Waste / Circuit Boards / Electronics">💻 E-Waste / Circuit Boards</option>
-              <option value="🥫 Scrap Metal, Copper Wiring & Cables">🥫 Scrap Metal & Copper</option>
-              <option value="🔋 Batteries & Power Storage">🔋 Batteries & Power Storage</option>
+              <option value="🥫 Scrap Metal, Copper Wiring & Cables">🥫 Scrap Metal &amp; Copper</option>
+              <option value="🔋 Batteries & Power Storage">🔋 Batteries &amp; Power Storage</option>
               <option value="🟢 Used Cooking Oil (L)">🟢 Used Cooking Oil (L)</option>
               <option value="🟡 Used Engine Oil & Lubricants (L)">🟡 Used Engine Oil (L)</option>
               <option value="♻️ HDPE / PET Plastic Waste (kg)">♻️ HDPE / PET Plastic Waste</option>
-              <option value="📦 Cardboard & Paper (kg)">📦 Cardboard & Paper</option>
+              <option value="📦 Cardboard & Paper (kg)">📦 Cardboard &amp; Paper</option>
               <option value="🍌 Food / Organic Waste (kg)">🍌 Food / Organic Waste</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-purple">
+          <div class="consent-box">
+            <input type="checkbox" id="supPopiaConsent" required onchange="toggleSubmitButton('supPopiaConsent', 'supSubmitBtn')">
+            <label for="supPopiaConsent">
+              I consent to the processing of supplier contact details and GPS coordinates under the <a onclick="openPrivacy()">POPIA Privacy Notice</a>.
+            </label>
+          </div>
+          <button type="submit" id="supSubmitBtn" class="btn btn-purple" disabled>
             <i class="fa-solid fa-paper-plane"></i> Register Supplier
           </button>
         </form>
@@ -191,7 +239,7 @@
 
       <div class="card-box">
         <div class="box-header">
-          <i class="fa-solid fa-qrcode" style="color:var(--accent-cyan);"></i> Register Container & Print QR
+          <i class="fa-solid fa-qrcode" style="color:var(--accent-cyan);"></i> Register Container &amp; Print QR
         </div>
         <form id="containerForm">
           <div class="form-group">
@@ -204,12 +252,16 @@
             <label>Container Size <span class="required">*</span></label>
             <select id="containerSize" required>
               <option value="25">25 Litres</option>
-              <option value="50">50 Litres</option>
+              <option value="50" selected>50 Litres</option>
               <option value="100">100 Litres</option>
             </select>
           </div>
+          <div class="form-group">
+            <label>Deposit Amount (ZAR) <span class="required">*</span></label>
+            <input type="number" id="containerDeposit" value="100" min="0" step="1" required />
+          </div>
           <button type="submit" class="btn btn-cyan">
-            <i class="fa-solid fa-qrcode"></i> Register Container & Generate QR
+            <i class="fa-solid fa-qrcode"></i> Register Container &amp; Generate QR
           </button>
         </form>
 
@@ -241,7 +293,7 @@
         <form id="manifestForm">
           <div class="form-group">
             <label>Supplier <span class="required">*</span></label>
-            <select id="manifestSupplier" required>
+            <select id="manifestSupplier" onchange="syncSupplierGpsToManifest()" required>
               <option value="">— Select a supplier —</option>
             </select>
           </div>
@@ -257,18 +309,27 @@
             <label>Waste Category <span class="required">*</span></label>
             <select id="manifestWasteType" required>
               <option value="💻 E-Waste / Circuit Boards / Electronics">💻 E-Waste / Circuit Boards</option>
-              <option value="🥫 Scrap Metal, Copper Wiring & Cables">🥫 Scrap Metal & Copper</option>
-              <option value="🔋 Batteries & Power Storage">🔋 Batteries & Power Storage</option>
+              <option value="🥫 Scrap Metal, Copper Wiring & Cables">🥫 Scrap Metal &amp; Copper</option>
+              <option value="🔋 Batteries & Power Storage">🔋 Batteries &amp; Power Storage</option>
               <option value="🟢 Used Cooking Oil (L)">🟢 Used Cooking Oil (L)</option>
               <option value="🟡 Used Engine Oil & Lubricants (L)">🟡 Used Engine Oil (L)</option>
               <option value="♻️ HDPE / PET Plastic Waste (kg)">♻️ HDPE / PET Plastic Waste</option>
-              <option value="📦 Cardboard & Paper (kg)">📦 Cardboard & Paper</option>
+              <option value="📦 Cardboard & Paper (kg)">📦 Cardboard &amp; Paper</option>
               <option value="🍌 Food / Organic Waste (kg)">🍌 Food / Organic Waste</option>
             </select>
           </div>
           <div class="form-group">
             <label>Estimated Volume / Weight <span class="required">*</span></label>
-            <input type="number" id="corpQty" step="0.1" placeholder="e.g. 15.5 (Tons/L)" required />
+            <input type="number" id="corpQty" step="0.1" min="0.1" placeholder="e.g. 15.5 (Tons/L)" required />
+          </div>
+          <div class="form-group">
+            <label>Pickup Site GPS <span class="required">*</span></label>
+            <button type="button" class="btn btn-purple" onclick="captureGPS('mnf')" style="padding:10px; font-size:13px;">
+              <i class="fa-solid fa-location-crosshairs"></i> Capture / Refresh Site GPS
+            </button>
+            <div id="mnfGpsStatus" style="font-size:11px; color:var(--text-muted); margin-top:6px;">Select a supplier or capture live GPS</div>
+            <input type="hidden" id="mnfGpsLat" value="" />
+            <input type="hidden" id="mnfGpsLon" value="" />
           </div>
           <div class="form-group">
             <label>Destination Processing Plant <span class="required">*</span></label>
@@ -278,7 +339,13 @@
               <option value="Pelo Verification Center">Pelo Verification Center</option>
             </select>
           </div>
-          <button type="submit" id="manifestBtn" class="btn btn-cyan">
+          <div class="consent-box">
+            <input type="checkbox" id="mnfPopiaConsent" required onchange="toggleSubmitButton('mnfPopiaConsent', 'manifestBtn')">
+            <label for="mnfPopiaConsent">
+              I consent to the processing of manifest records and site GPS telemetry under the <a onclick="openPrivacy()">POPIA Privacy Notice</a>.
+            </label>
+          </div>
+          <button type="submit" id="manifestBtn" class="btn btn-cyan" disabled>
             <i class="fa-solid fa-database"></i> Stage Pre-Manifest to Master Engine
           </button>
         </form>
@@ -393,30 +460,43 @@
   <!-- FOOTER -->
   <div class="footer-credits">
     <div class="footer-logos">
-      <img src="https://i.postimg.cc/zXW78GNH/Mind-Tech-Transparent-Logo.png" alt="MindTech Industries" class="footer-logo" onerror="this.style.display='none'">
-      <img src="https://i.postimg.cc/T3ytnBqN/KD-LOGO-IMAGE-removebg-preview.png" alt="KD Concepts" class="footer-logo" onerror="this.style.display='none'">
+      <img src="https://i.postimg.cc/zXW78GNH/Mind-Tech-Transparent-Logo.png" alt="Partner Logo 1" class="footer-logo" onerror="this.style.display='none'">
+      <img src="https://i.postimg.cc/T3ytnBqN/KD-LOGO-IMAGE-removebg-preview.png" alt="Partner Logo 2" class="footer-logo" onerror="this.style.display='none'">
       <img src="https://raw.githubusercontent.com/mindtechindustriesai-alt/my-images/main/pelo_community_final_image-removebg-preview.png" alt="PELO Recovery" class="footer-logo" onerror="this.style.display='none'">
     </div>
-    <div style="margin-top:6px;">© 2026 Pelo Industrial Generator Portal · Powered by MindTech Industries</div>
+    <div style="margin-top:6px;">© 2026 Pelo Industrial Generator Portal · Pelo Waste Management Ecosystem</div>
     <div style="margin-top:6px; font-size:11px; color:var(--text-muted);">
       <a class="privacy-link" onclick="openPrivacy()">Privacy Notice · POPIA Compliance</a>
-    </div>
-    <div style="margin-top:4px; font-size:11px; color:var(--text-muted);">
-      All data flows to: mindtech.industriesai@gmail.com
     </div>
   </div>
 </div>
 
-<!-- POPIA MODAL -->
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiKeyModal">
+  <div class="modal-card" style="max-width:420px;">
+    <h2><i class="fa-solid fa-key"></i> Operator API Key</h2>
+    <p>Enter the Pelo backend API key (<code>X-API-Key</code>) to authorize container registration and QR minting. Stored in <code>sessionStorage</code> only.</p>
+    <div class="form-group">
+      <input type="password" id="operatorApiKeyInput" placeholder="Enter rotated API key..." />
+    </div>
+    <button type="button" class="btn btn-cyan" onclick="saveOperatorApiKey()"><i class="fa-solid fa-unlock"></i> Save Session Key</button>
+    <button type="button" class="btn" style="background:rgba(255,255,255,0.06); color:var(--text-primary); margin-top:8px;" onclick="document.getElementById('apiKeyModal').classList.remove('visible')">Cancel</button>
+  </div>
+</div>
+
+<!-- POPIA MODAL (STANDARDIZED ACROSS ECOSYSTEM) -->
 <div class="modal-overlay" id="privacyModal">
   <div class="modal-card">
-    <h2><i class="fa-solid fa-shield-halved"></i> POPIA Privacy Notice</h2>
-    <p><strong>MindTech Industries (Pty) Ltd</strong> processes personal and operational data in accordance with the Protection of Personal Information Act (POPIA).</p>
-    <p><strong>Data collected:</strong> Supplier contact details (name, email, phone), corporate registration numbers, waste category and volume data, and manifest records.</p>
-    <p><strong>Purpose:</strong> Waste collection coordination, regulatory compliance, chain-of-custody verification, and environmental impact reporting.</p>
-    <p><strong>Storage:</strong> Data is stored in Google Cloud Firestore (project: <code>mindflow-ai-education</code>) with offline persistence enabled. Access is restricted to authorised Pelo operators.</p>
-    <p><strong>Your rights:</strong> You may request access, correction, or deletion of your personal information by contacting <strong>mindtech.industriesai@gmail.com</strong>.</p>
-    <button class="btn btn-cyan" onclick="closePrivacy()"><i class="fa-solid fa-check"></i> Acknowledge</button>
+    <h2><i class="fa-solid fa-shield-halved"></i> Privacy Notice · POPIA Compliance</h2>
+    <p><strong>Pelo Waste Management Ecosystem</strong> processes personal and operational data in accordance with South Africa's Protection of Personal Information Act (POPIA).</p>
+    <p><strong>Information Officer:</strong> Appointed Information Officer · Pelo Waste Management Ecosystem (accessible via the official Pelo compliance desk).</p>
+    <p><strong>Data collected:</strong> Supplier and collector contact details, site locations, GPS coordinates, container QR identifiers, waste volume records, and collection/sobriety verification photos.</p>
+    <p><strong>Selfie &amp; Photo Handling:</strong> Driver selfies are captured strictly for shift sobriety and identity verification, stored securely in Firebase Storage with access restricted to authorised Pelo Waste Management Ecosystem operators, and are never sold or shared with third parties.</p>
+    <p><strong>Purpose &amp; Retention:</strong> Data is used for waste collection coordination, deposit reconciliation, regulatory compliance, and environmental impact reporting, and is retained for 365 days for auditability.</p>
+    <p><strong>Storage &amp; Sub-processors:</strong> Data is stored in Google Cloud Firestore and Firebase Storage (US-East) under the Google Cloud Data Processing Addendum (POPIA Section 72). Authorised sub-processors: <strong>Google Cloud</strong> (Firestore &amp; Storage), <strong>Render</strong> (API &amp; web hosting), and <strong>FormSubmit</strong> (notification routing).</p>
+    <p><strong>Security Breach Procedure:</strong> In the event of a security compromise involving personal information, Pelo Waste Management Ecosystem will notify the Information Regulator and affected data subjects within <strong>72 hours</strong> of discovery in accordance with POPIA Section 22.</p>
+    <p><strong>Your rights:</strong> You may withdraw consent or request access, correction, or deletion of your personal information through the Pelo Waste Management Ecosystem compliance desk.</p>
+    <button type="button" class="btn btn-cyan" onclick="closePrivacy()"><i class="fa-solid fa-check"></i> Acknowledge</button>
   </div>
 </div>
 
@@ -424,21 +504,28 @@
 <!-- MAIN APP LOGIC -->
 <!-- ============================================================ -->
 <script>
-particlesJS('particles-js', {
-  particles: {
-    number: { value: 60, density: { enable: true, value_area: 1000 } },
-    color: { value: ['#38bdf8', '#8B5CF6', '#10b981', '#f59e0b'] },
-    shape: { type: 'circle' },
-    opacity: { value: 0.25, random: true },
-    size: { value: 2.5, random: true },
-    line_linked: { enable: true, distance: 150, color: '#8B5CF6', opacity: 0.08, width: 0.6 },
-    move: { enable: true, speed: 0.6, direction: 'none', random: true, out_mode: 'out' }
-  },
-  interactivity: {
-    events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' } }
-  },
-  retina_detect: true
-});
+// PURE CSS FLOATING PARTICLES
+(function initCssParticles() {
+  const host = document.getElementById('cssParticles');
+  if (!host) return;
+  const colors = ['#38bdf8', '#8B5CF6', '#10b981', '#f59e0b'];
+  for (let i = 0; i < 24; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'q-particle';
+    const size = (Math.random() * 4 + 2).toFixed(1) + 'px';
+    const color = colors[i % colors.length];
+    dot.style.width = size;
+    dot.style.height = size;
+    dot.style.left = (Math.random() * 100).toFixed(2) + '%';
+    dot.style.background = color;
+    dot.style.boxShadow = `0 0 10px ${color}`;
+    dot.style.setProperty('--dur', (Math.random() * 14 + 14).toFixed(1) + 's');
+    dot.style.setProperty('--delay', (-Math.random() * 20).toFixed(1) + 's');
+    dot.style.setProperty('--drift', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
+    dot.style.setProperty('--op', (Math.random() * 0.35 + 0.2).toFixed(2));
+    host.appendChild(dot);
+  }
+})();
 
 const firebaseConfig = {
   apiKey: "AIzaSyD5OB59lG6bAsmQ7A97zXP_MfQ5AM3BYaw",
@@ -455,6 +542,7 @@ db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED });
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
 const PELO_BACKEND = 'https://pelo-waste-backend.onrender.com';
+const ADMIN_KEY_STORAGE = 'pelo_admin_key';
 
 let suppliers = [];
 let manifests = [];
@@ -462,6 +550,128 @@ let isOffline = !navigator.onLine;
 
 const statusBadge = document.getElementById('statusBadge');
 const offlineIndicator = document.getElementById('offlineIndicator');
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  const div = document.createElement('div');
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
+function toggleSubmitButton(checkboxId, buttonId) {
+  const cb = document.getElementById(checkboxId);
+  const btn = document.getElementById(buttonId);
+  if (cb && btn) btn.disabled = !cb.checked;
+}
+
+function getApiKey() {
+  return (sessionStorage.getItem(ADMIN_KEY_STORAGE) || '').trim();
+}
+
+function hasApiKey() {
+  return !!getApiKey();
+}
+
+function updateApiKeyBadge() {
+  const badge = document.getElementById('apiKeyBadge');
+  if (!badge) return;
+  if (hasApiKey()) {
+    badge.className = 'badge-live online';
+    badge.textContent = '🔓 KEY READY';
+  } else {
+    badge.className = 'badge-live';
+    badge.textContent = '🔒 KEY LOCKED';
+  }
+}
+
+function promptOperatorApiKey() {
+  if (hasApiKey()) {
+    if (confirm('Operator API Key is active in sessionStorage. Clear it?')) {
+      sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+      updateApiKeyBadge();
+      showToast('API key cleared from session.', 'warning');
+    }
+    return;
+  }
+  document.getElementById('apiKeyModal').classList.add('visible');
+  setTimeout(() => document.getElementById('operatorApiKeyInput').focus(), 100);
+}
+
+function saveOperatorApiKey() {
+  const key = document.getElementById('operatorApiKeyInput').value.trim();
+  if (!key) {
+    showToast('API key cannot be empty.', 'error');
+    return;
+  }
+  sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
+  document.getElementById('operatorApiKeyInput').value = '';
+  document.getElementById('apiKeyModal').classList.remove('visible');
+  updateApiKeyBadge();
+  showToast('Operator API key saved for this session.', 'success');
+}
+
+async function checkBackendHealth(notify = false) {
+  if (!navigator.onLine) {
+    statusBadge.className = 'badge-live';
+    statusBadge.textContent = '🔴 OFFLINE';
+    return;
+  }
+  statusBadge.className = 'badge-live waking';
+  statusBadge.textContent = '🟡 WAKING API';
+  try {
+    const res = await fetch(`${PELO_BACKEND}/health`, { signal: AbortSignal.timeout(45000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    statusBadge.className = 'badge-live online';
+    statusBadge.textContent = '🟢 API LIVE';
+    if (notify) showToast('Backend API is online and healthy.', 'success');
+  } catch (err) {
+    statusBadge.className = 'badge-live';
+    statusBadge.textContent = '🔴 API OFFLINE';
+    if (notify) showToast('Backend check failed: ' + err.message, 'error');
+  }
+}
+
+async function backendFetch(path, options = {}, retries = 1) {
+  const headers = { ...(options.headers || {}) };
+  const key = getApiKey();
+  if (key) headers['X-API-Key'] = key;
+
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${PELO_BACKEND}${path}`, {
+        ...options,
+        headers,
+        signal: AbortSignal.timeout(45000)
+      });
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { data = { detail: raw }; }
+
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+          updateApiKeyBadge();
+        }
+        const msg = typeof data.detail === 'string'
+          ? data.detail
+          : (data.detail ? JSON.stringify(data.detail) : `HTTP ${res.status}`);
+        throw new Error(msg);
+      }
+      statusBadge.className = 'badge-live online';
+      statusBadge.textContent = '🟢 API LIVE';
+      return data;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        statusBadge.className = 'badge-live waking';
+        statusBadge.textContent = '🟡 WAKING API';
+        await new Promise(r => setTimeout(r, 2500));
+      }
+    }
+  }
+  throw lastErr;
+}
 
 function switchView(view) {
   ['supplier', 'manifest', 'dashboard'].forEach(t =>
@@ -488,8 +698,12 @@ function showToast(msg, type = 'info') {
 function openPrivacy() { document.getElementById('privacyModal').classList.add('visible'); }
 function closePrivacy() { document.getElementById('privacyModal').classList.remove('visible'); }
 
-function captureGPS() {
-  const status = document.getElementById('gpsStatus');
+function captureGPS(target = 'sup') {
+  const isManifest = target === 'mnf';
+  const status = document.getElementById(isManifest ? 'mnfGpsStatus' : 'gpsStatus');
+  const latInput = document.getElementById(isManifest ? 'mnfGpsLat' : 'gpsLat');
+  const lonInput = document.getElementById(isManifest ? 'mnfGpsLon' : 'gpsLon');
+
   if (!navigator.geolocation) {
     status.textContent = '⚠️ Geolocation not supported';
     status.style.color = 'var(--accent-rose)';
@@ -501,8 +715,8 @@ function captureGPS() {
     (pos) => {
       const lat = pos.coords.latitude.toFixed(6);
       const lon = pos.coords.longitude.toFixed(6);
-      document.getElementById('gpsLat').value = lat;
-      document.getElementById('gpsLon').value = lon;
+      latInput.value = lat;
+      lonInput.value = lon;
       status.textContent = `📍 GPS: ${lat}, ${lon}`;
       status.style.color = 'var(--accent-green)';
       showToast('📍 GPS location captured!', 'success');
@@ -515,37 +729,76 @@ function captureGPS() {
   );
 }
 
+function syncSupplierGpsToManifest() {
+  const supplierId = document.getElementById('manifestSupplier').value;
+  const supplier = suppliers.find(s => s.id === supplierId);
+  const status = document.getElementById('mnfGpsStatus');
+  if (supplier && supplier.gps_lat && supplier.gps_lon) {
+    document.getElementById('mnfGpsLat').value = supplier.gps_lat;
+    document.getElementById('mnfGpsLon').value = supplier.gps_lon;
+    status.textContent = `📍 Inherited from supplier: ${supplier.gps_lat}, ${supplier.gps_lon}`;
+    status.style.color = 'var(--accent-cyan)';
+  } else {
+    document.getElementById('mnfGpsLat').value = '';
+    document.getElementById('mnfGpsLon').value = '';
+    status.textContent = 'No saved GPS on supplier — click Capture / Refresh Site GPS';
+    status.style.color = 'var(--accent-amber)';
+  }
+}
+
 document.getElementById('supplierForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  if (!document.getElementById('supPopiaConsent').checked) {
+    showToast('⚠️ Please accept the POPIA Privacy Notice first.', 'error');
+    return;
+  }
+
   const name = document.getElementById('supName').value.trim();
   const email = document.getElementById('supEmail').value.trim();
   const phone = document.getElementById('supPhone').value.trim();
   const wasteType = document.getElementById('supWasteType').value;
-  const gpsLat = document.getElementById('gpsLat').value;
-  const gpsLon = document.getElementById('gpsLon').value;
+  const gpsLat = document.getElementById('gpsLat').value.trim();
+  const gpsLon = document.getElementById('gpsLon').value.trim();
 
   if (!name || !email) {
     showToast('⚠️ Please fill in all required fields.', 'error');
     return;
   }
 
+  if (!gpsLat || !gpsLon) {
+    showToast('⚠️ Please capture generator GPS coordinates before registering.', 'error');
+    return;
+  }
+
   const supplier = {
     id: 'SUP-' + Date.now(),
-    name: name, email: email, phone: phone || 'N/A', wasteType: wasteType,
-    gps_lat: gpsLat || null,
-    gps_lon: gpsLon || null,
-    status: 'active', registeredAt: new Date().toISOString()
+    name: name,
+    email: email,
+    phone: phone || 'N/A',
+    wasteType: wasteType,
+    gps_lat: parseFloat(gpsLat),
+    gps_lon: parseFloat(gpsLon),
+    latitude: gpsLat,
+    longitude: gpsLon,
+    popiaConsent: true,
+    popiaConsentTimestamp: new Date().toISOString(),
+    status: 'active',
+    registeredAt: new Date().toISOString()
   };
 
   try {
     await db.collection('suppliers').doc(supplier.id).set(supplier);
-    suppliers.push(supplier);
+    if (!suppliers.some(s => s.id === supplier.id)) {
+      suppliers.unshift(supplier);
+    }
     renderSuppliers();
     populateSupplierDropdowns();
     document.getElementById('supplierForm').reset();
     document.getElementById('gpsStatus').textContent = 'No GPS captured';
     document.getElementById('gpsLat').value = '';
     document.getElementById('gpsLon').value = '';
+    document.getElementById('supPopiaConsent').checked = false;
+    document.getElementById('supSubmitBtn').disabled = true;
     document.getElementById('supplierSuccess').style.display = 'block';
     setTimeout(() => { document.getElementById('supplierSuccess').style.display = 'none'; }, 3000);
     showToast(`✅ Supplier ${name} registered successfully!`, 'success');
@@ -566,11 +819,11 @@ function renderSuppliers() {
   container.innerHTML = suppliers.map(s => `
     <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:rgba(30,41,59,0.3); border-radius:8px; margin-bottom:6px; border-left:3px solid var(--accent-purple);">
       <div>
-        <div style="font-weight:600; color:var(--text-primary);">${s.name}</div>
-        <div style="font-size:11px; color:var(--text-muted);">${s.email} · ${s.wasteType}</div>
-        ${s.gps_lat ? `<div style="font-size:10px; color:var(--accent-cyan);">📍 ${s.gps_lat}, ${s.gps_lon}</div>` : ''}
+        <div style="font-weight:600; color:var(--text-primary);">${escapeHtml(s.name)}</div>
+        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(s.email)} · ${escapeHtml(s.wasteType)}</div>
+        ${s.gps_lat ? `<div style="font-size:10px; color:var(--accent-cyan);">📍 ${escapeHtml(String(s.gps_lat))}, ${escapeHtml(String(s.gps_lon))}</div>` : ''}
       </div>
-      <span style="font-size:10px; padding:2px 10px; border-radius:20px; background:rgba(16,185,129,0.15); color:var(--accent-green); font-family:'JetBrains Mono',monospace;">${s.status}</span>
+      <span style="font-size:10px; padding:2px 10px; border-radius:20px; background:rgba(16,185,129,0.15); color:var(--accent-green); font-family:'JetBrains Mono',monospace;">${escapeHtml(s.status || 'active')}</span>
     </div>
   `).join('');
 }
@@ -585,7 +838,7 @@ function populateSupplierDropdowns() {
     suppliers.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = s.name + ' (' + s.wasteType + ')';
+      opt.textContent = `${s.name} (${s.wasteType})`;
       select.appendChild(opt);
     });
     if (currentValue) select.value = currentValue;
@@ -594,8 +847,15 @@ function populateSupplierDropdowns() {
 
 document.getElementById('containerForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  if (!hasApiKey()) {
+    showToast('⚠️ Unlock Operator API Key first.', 'warning');
+    promptOperatorApiKey();
+    return;
+  }
+
   const supplierId = document.getElementById('containerSupplier').value;
-  const size = parseInt(document.getElementById('containerSize').value);
+  const size = parseInt(document.getElementById('containerSize').value, 10);
+  const depositRand = parseFloat(document.getElementById('containerDeposit').value) || 0;
 
   if (!supplierId || !size) {
     showToast('⚠️ Please select a supplier and container size.', 'error');
@@ -610,65 +870,100 @@ document.getElementById('containerForm').addEventListener('submit', async functi
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registering...';
 
   try {
-    const response = await fetch(`${PELO_BACKEND}/api/v1/containers/register`, {
+    const data = await backendFetch('/api/v1/containers/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         size_litres: size,
         generator_id: supplier.id,
-        deposit_rand: 100
+        deposit_rand: depositRand
       })
-    });
+    }, 1);
 
-    const data = await response.json();
+    await db.collection('containers').doc(String(data.container_id)).set({
+      container_id: String(data.container_id),
+      size_litres: size,
+      assigned_generator_id: supplier.id,
+      assigned_generator_name: supplier.name,
+      deposit_rand: data.deposit_required ?? depositRand,
+      gps_lat: supplier.gps_lat || null,
+      gps_lon: supplier.gps_lon || null,
+      status: 'active',
+      created_at: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
 
-    if (response.ok) {
-      document.getElementById('qrCodeImage').innerHTML = `<img src="data:image/png;base64,${data.qr_code_image}" alt="QR Code" style="width:200px; height:200px; border-radius:8px;">`;
-      document.getElementById('qrLabel').innerHTML = `
-        <strong>Container ID:</strong> ${data.container_id}<br>
-        <span style="font-size:11px; color:#475569;">${supplier.name} · ${size} Litres</span><br>
-        <button onclick="window.print()" style="padding:6px 14px; background:#0284c7; border:none; border-radius:6px; color:#fff; font-weight:600; cursor:pointer; font-family:'Exo 2',sans-serif; margin-top:8px;">
-          <i class="fa-solid fa-print"></i> Print Sticker
-        </button>
-      `;
-      document.getElementById('qrContainer').style.display = 'flex';
-      showToast(`✅ Container ${data.container_id} registered!`, 'success');
-    } else {
-      showToast(`❌ Error: ${data.detail}`, 'error');
-    }
+    document.getElementById('containerIdInput').value = data.container_id;
+    document.getElementById('qrCodeImage').innerHTML = data.qr_code_image
+      ? `<img src="data:image/png;base64,${escapeHtml(data.qr_code_image)}" alt="QR Code" style="width:200px; height:200px; border-radius:8px;">`
+      : '';
+    document.getElementById('qrLabel').innerHTML = `
+      <strong>Container ID:</strong> ${escapeHtml(data.container_id)}<br>
+      <span style="font-size:11px; color:#475569;">${escapeHtml(supplier.name)} · ${size} Litres</span><br>
+      <button type="button" onclick="window.print()" style="padding:6px 14px; background:#0284c7; border:none; border-radius:6px; color:#fff; font-weight:600; cursor:pointer; font-family:'Exo 2',sans-serif; margin-top:8px;">
+        <i class="fa-solid fa-print"></i> Print Sticker
+      </button>
+    `;
+    document.getElementById('qrContainer').style.display = 'flex';
+    showToast(`✅ Container ${data.container_id} registered!`, 'success');
   } catch (err) {
-    showToast('❌ Network error. Please try again.', 'error');
+    showToast(`❌ Error: ${err.message}`, 'error');
   }
 
   btn.disabled = false;
-  btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Register Container & Generate QR';
+  btn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Register Container &amp; Generate QR';
 });
 
 document.getElementById('manifestForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  if (!document.getElementById('mnfPopiaConsent').checked) {
+    showToast('⚠️ Please accept the POPIA Privacy Notice first.', 'error');
+    return;
+  }
+
   const supplierId = document.getElementById('manifestSupplier').value;
   const containerId = document.getElementById('containerIdInput').value.trim();
   const regNo = document.getElementById('corpReg').value.trim();
   const wasteType = document.getElementById('manifestWasteType').value;
   const qty = parseFloat(document.getElementById('corpQty').value);
   const dest = document.getElementById('destPlant').value;
+  const mnfLat = document.getElementById('mnfGpsLat').value.trim();
+  const mnfLon = document.getElementById('mnfGpsLon').value.trim();
 
-  if (!supplierId || !containerId || !regNo || !qty || qty <= 0) {
-    showToast('⚠️ Please fill in all required fields.', 'error');
+  if (!supplierId || !containerId || !regNo || isNaN(qty) || qty <= 0) {
+    showToast('⚠️ Please fill in all required fields with a positive volume.', 'error');
+    return;
+  }
+
+  if (!mnfLat || !mnfLon) {
+    showToast('⚠️ Please capture pickup site GPS coordinates before staging.', 'error');
     return;
   }
 
   const supplier = suppliers.find(s => s.id === supplierId);
-  const manifestId = 'MNF-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const manifestId = 'MNF-' + Date.now() + '-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  const parsedLat = parseFloat(mnfLat);
+  const parsedLon = parseFloat(mnfLon);
 
   const manifest = {
-    manifestId: manifestId, mode: 'industrial_portal', source: 'industrial_generator_portal',
-    supplierId: supplierId, supplierName: supplier ? supplier.name : 'Unknown',
+    manifestId: manifestId,
+    mode: 'industrial_portal',
+    source: 'industrial_generator_portal',
+    supplierId: supplierId,
+    supplierName: supplier ? supplier.name : 'Unknown',
     supplierEmail: supplier ? supplier.email : 'Unknown',
     containerId: containerId,
-    companyName: 'Apex Manufacturing (Pty) Ltd', regNumber: regNo,
-    materialType: wasteType, declaredQty: qty, destinationPlant: dest,
-    status: 'STAGED', timestamp: new Date().toISOString()
+    companyName: supplier ? supplier.name : 'Industrial Generator',
+    regNumber: regNo,
+    materialType: wasteType,
+    declaredQty: qty,
+    destinationPlant: dest,
+    latitude: parsedLat.toFixed(6),
+    longitude: parsedLon.toFixed(6),
+    gps_lat: parsedLat,
+    gps_lon: parsedLon,
+    popiaConsent: true,
+    status: 'STAGED',
+    timestamp: new Date().toISOString()
   };
 
   const btn = document.getElementById('manifestBtn');
@@ -677,11 +972,17 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
 
   try {
     await db.collection('pelo_master_ledger').doc(manifestId).set(manifest);
-    manifests.push(manifest);
+    if (!manifests.some(m => m.manifestId === manifestId)) {
+      manifests.unshift(manifest);
+    }
     updateStats();
     renderLedger();
     updateRecentActivity();
     document.getElementById('manifestForm').reset();
+    document.getElementById('mnfGpsLat').value = '';
+    document.getElementById('mnfGpsLon').value = '';
+    document.getElementById('mnfGpsStatus').textContent = 'Select a supplier or capture live GPS';
+    document.getElementById('mnfPopiaConsent').checked = false;
     document.getElementById('manifestSuccess').style.display = 'block';
     document.getElementById('manifestSuccess').textContent = `✅ Manifest ${manifestId} staged successfully!`;
     setTimeout(() => { document.getElementById('manifestSuccess').style.display = 'none'; }, 5000);
@@ -691,8 +992,10 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     formData.append('_subject', 'New Pelo Industrial Manifest Staged');
     formData.append('manifestId', manifestId);
     formData.append('supplier', supplier ? supplier.name : 'Unknown');
+    formData.append('containerId', containerId);
     formData.append('material', wasteType);
     formData.append('volume', qty);
+    formData.append('gps', `${parsedLat.toFixed(6)}, ${parsedLon.toFixed(6)}`);
     formData.append('destination', dest);
     formData.append('_autoresponse', 'Manifest staged successfully. Awaiting verification.');
     formData.append('_cc', 'mindtech.industriesai@gmail.com');
@@ -701,8 +1004,8 @@ document.getElementById('manifestForm').addEventListener('submit', async functio
     showToast('❌ Error staging manifest: ' + err.message, 'error');
   }
 
-  btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-database"></i> Stage Pre-Manifest to Master Engine';
+  btn.disabled = true;
 });
 
 function renderLedger() {
@@ -720,12 +1023,12 @@ function renderLedger() {
     else if (m.status === 'REJECTED') { statusClass = 'status-rejected'; statusText = '❌ REJECTED'; }
     return `
       <tr>
-        <td style="font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent-cyan); font-size:11px;">${m.manifestId}</td>
-        <td style="font-size:12px;">${m.supplierName || 'Unknown'}</td>
-        <td style="font-size:12px; color:var(--text-secondary);">${m.materialType || 'N/A'}</td>
-        <td style="font-size:12px;">${m.declaredQty || 0}</td>
+        <td style="font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent-cyan); font-size:11px;">${escapeHtml(m.manifestId)}</td>
+        <td style="font-size:12px;">${escapeHtml(m.supplierName || 'Unknown')}</td>
+        <td style="font-size:12px; color:var(--text-secondary);">${escapeHtml(m.materialType || 'N/A')}</td>
+        <td style="font-size:12px;">${escapeHtml(String(m.declaredQty || 0))}</td>
         <td><span class="status-tag ${statusClass}">${statusText}</span></td>
-        <td style="font-size:11px; color:var(--text-muted);">${m.destinationPlant || '—'}</td>
+        <td style="font-size:11px; color:var(--text-muted);">${escapeHtml(m.destinationPlant || '—')}</td>
       </tr>
     `;
   }).join('');
@@ -735,7 +1038,7 @@ function updateStats() {
   const total = manifests.length;
   const verified = manifests.filter(m => m.status === 'VERIFIED').length;
   const transit = manifests.filter(m => m.status === 'IN_TRANSIT').length;
-  const totalVolume = manifests.reduce((sum, m) => sum + (m.declaredQty || 0), 0);
+  const totalVolume = manifests.reduce((sum, m) => sum + (parseFloat(m.declaredQty) || 0), 0);
   const co2Saved = Math.round(totalVolume * 0.8 * 0.75);
 
   document.getElementById('statTotal').textContent = total;
@@ -763,48 +1066,44 @@ function updateRecentActivity() {
   const sorted = [...manifests].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   container.innerHTML = sorted.slice(0, 5).map(m => `
     <div style="display:flex; justify-content:space-between; padding:8px 12px; background:rgba(30,41,59,0.3); border-radius:6px; margin-bottom:4px; font-size:12px; gap:8px; flex-wrap:wrap;">
-      <span style="font-family:'JetBrains Mono',monospace; color:var(--accent-cyan);">${m.manifestId}</span>
-      <span style="color:var(--text-secondary);">${m.supplierName || 'Unknown'}</span>
-      <span style="color:var(--text-muted);">${m.materialType || 'N/A'}</span>
-      <span style="color:${m.status === 'VERIFIED' ? 'var(--accent-green)' : 'var(--accent-amber)'};">${m.status || 'STAGED'}</span>
+      <span style="font-family:'JetBrains Mono',monospace; color:var(--accent-cyan);">${escapeHtml(m.manifestId)}</span>
+      <span style="color:var(--text-secondary);">${escapeHtml(m.supplierName || 'Unknown')}</span>
+      <span style="color:var(--text-muted);">${escapeHtml(m.materialType || 'N/A')}</span>
+      <span style="color:${m.status === 'VERIFIED' ? 'var(--accent-green)' : 'var(--accent-amber)'};">${escapeHtml(m.status || 'STAGED')}</span>
     </div>
   `).join('');
 }
 
 function listenToFirestore() {
   db.collection('suppliers').orderBy('registeredAt', 'desc').onSnapshot(snapshot => {
-    if (!snapshot.empty) {
-      suppliers = [];
-      snapshot.forEach(doc => { suppliers.push({ id: doc.id, ...doc.data() }); });
-      renderSuppliers();
-      populateSupplierDropdowns();
-      updateStats();
-    }
+    suppliers = [];
+    snapshot.forEach(doc => { suppliers.push({ id: doc.id, ...doc.data() }); });
+    renderSuppliers();
+    populateSupplierDropdowns();
+    updateStats();
   }, err => { console.warn('Suppliers listener error:', err); });
 
-  db.collection('pelo_master_ledger').where('mode', 'in', ['industrial_portal', 'industrial_generator_portal']).orderBy('timestamp', 'desc').onSnapshot(snapshot => {
-    if (!snapshot.empty) {
+  db.collection('pelo_master_ledger')
+    .where('mode', 'in', ['industrial_portal', 'industrial_generator_portal'])
+    .onSnapshot(snapshot => {
       manifests = [];
       snapshot.forEach(doc => { manifests.push({ id: doc.id, ...doc.data() }); });
-    }
-    renderLedger();
-    updateStats();
-    updateRecentActivity();
-  }, err => { console.warn('Manifests listener error:', err); });
+      manifests.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      renderLedger();
+      updateStats();
+      updateRecentActivity();
+    }, err => { console.warn('Manifests listener error:', err); });
 }
 
 function updateOfflineStatus() {
   isOffline = !navigator.onLine;
   if (isOffline) {
     offlineIndicator.classList.add('visible');
+    statusBadge.className = 'badge-live';
     statusBadge.textContent = '🔴 OFFLINE';
-    statusBadge.style.background = 'rgba(244, 63, 94, 0.15)';
-    statusBadge.style.color = 'var(--accent-rose)';
   } else {
     offlineIndicator.classList.remove('visible');
-    statusBadge.textContent = '🟢 ONLINE';
-    statusBadge.style.background = 'rgba(16, 185, 129, 0.15)';
-    statusBadge.style.color = 'var(--accent-green)';
+    checkBackendHealth(false);
   }
 }
 
@@ -812,12 +1111,11 @@ window.addEventListener('online', updateOfflineStatus);
 window.addEventListener('offline', updateOfflineStatus);
 
 document.addEventListener('DOMContentLoaded', function() {
+  updateApiKeyBadge();
   updateOfflineStatus();
   listenToFirestore();
-  console.log('🚀 Pelo Industrial Generator Portal v2.1');
+  console.log('🚀 Pelo Industrial Generator Portal v2.3.0');
   console.log('   🔗 Backend: ' + PELO_BACKEND);
-  console.log('   📧 All data flows to: mindtech.industriesai@gmail.com');
-  console.log('   🌍 Built in Africa, for Africa');
 });
 </script>
 
